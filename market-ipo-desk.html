@@ -1,0 +1,840 @@
+<title>Market and IPO desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A plain-language Indian investing dashboard dated 11 December 2026. Explains Nifty, Sensex and foreign money flows for beginners, shows gold and silver prices with a manual both-at-low buy-zone checker, suggests mutual fund types such as Nifty 50 index funds, and compares two IPOs open today with three years of profit and balance sheet figures, business and news. Also called a beginner IPO and gold tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f5f6f4;--surface:#ffffff;--fg:#17201c;--muted:#56625c;--line:#dde2de;--accent:#0b6b5c;--good:#1d7a3a;--warn:#9a5f00;--bad:#b3341f;--bar:#0b6b5c;--bar2:#9fb8b0;--tint:#eef3f0;--font:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1512;--surface:#171f1b;--fg:#e6ece8;--muted:#9aa8a0;--line:#26312b;--accent:#4fc3ab;--good:#5cc47a;--warn:#e0a53a;--bad:#ef7a66;--bar:#4fc3ab;--bar2:#3a5a50;--tint:#1c2622;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1512;--surface:#171f1b;--fg:#e6ece8;--muted:#9aa8a0;--line:#26312b;--accent:#4fc3ab;--good:#5cc47a;--warn:#e0a53a;--bad:#ef7a66;--bar:#4fc3ab;--bar2:#3a5a50;--tint:#1c2622;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.55;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.7rem;margin:0;text-wrap:balance}
+h2{font-size:1.15rem;margin:0 0 8px}
+h3{font-size:1rem;margin:14px 0 6px}
+p{margin:0 0 8px}
+.sub{color:var(--muted);margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.lbl{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.big{font-family:var(--mono);font-size:1.5rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.note{font-size:.84rem;color:var(--muted)}
+.mean{background:var(--tint);border-radius:6px;padding:8px 12px;font-size:.9rem;margin-top:8px}
+.mean b{color:var(--accent)}
+.pill{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:440px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);font-size:.88rem}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+tr.sec td{background:var(--tint);font-weight:600;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--fg);font-family:var(--mono);font-size:11px}
+svg .m{fill:var(--muted)}
+.banner{border-left:3px solid var(--warn);padding:8px 12px;background:var(--surface);border-radius:0 6px 6px 0}
+.stale{border-color:var(--bad)}
+dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 14px;margin:0}
+dt{font-weight:600}dd{margin:0;color:var(--muted)}
+@media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.bar{display:grid;grid-template-columns:44px 1fr 70px;align-items:center;gap:8px;font-size:.82rem;font-family:var(--mono)}
+.bar i{display:block;height:12px;background:var(--bar);border-radius:2px}
+a{color:var(--accent)}
+table.l{min-width:640px}table.l th,table.l td{text-align:left;vertical-align:top}
+label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--muted)}
+input{font:inherit;font-family:var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;box-sizing:border-box;min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.status{border-radius:8px;padding:12px 14px;font-weight:600;border:2px solid var(--line)}
+.status.buy{border-color:var(--good);color:var(--good)}
+.status.wait{border-color:var(--warn);color:var(--warn)}
+button{font:inherit;font-size:.85rem;color:var(--fg);background:var(--tint);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.bar.w{grid-template-columns:70px 1fr 120px}
+.bar.w i{background:var(--bad)}
+textarea{font:inherit;font-family:var(--mono);font-size:.82rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 9px;width:100%;box-sizing:border-box;min-width:0;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea{font:inherit;font-family:var(--mono);font-size:.8rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;box-sizing:border-box;min-width:0;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#live-out .card{padding:10px 12px}
+</style>
+
+<div class="wrap">
+<header>
+<h1>Market and IPO desk</h1>
+</header>
+
+<div id="fresh" class="banner note">Data collected on <b>Friday 11 December 2026, about 1:30 PM IST</b>. Index levels are the last close I could confirm (9 December).</div>
+
+<section class="card">
+<h2>In one minute</h2>
+<ul>
+<li><b>The market is calm and near a high.</b> The Nifty (a score for India's 50 biggest companies) is at 25,963. It keeps failing to climb past 26,000.</li>
+<li><b>Foreign investors are buying again,</b> but much less than last month.</li>
+<li><b>Two IPOs closed on 11 December:</b> InCred Holdings and Veritas Finance. Both are lenders, both grew profit more slowly this year, and both are borrowing more. Two more, Lalbaba Engineering and Fibe, are open until Monday 14 December.</li>
+<li><b>My plain view:</b> neither IPO is a clear buy. If you have never invested, skipping them costs you nothing.</li>
+<li><b>Gold and silver have fallen a lot:</b> gold is about 24% below its January peak and silver about 60% below. They bounced after the US raised interest rates on 9 December. The checker below tells you when both are near their recent lows.</li>
+<li><b>For mutual funds,</b> choose the family by when you need the money: debt for under 3 years, hybrid for 3–5 years, equity for 5 years or more. The funds section lists every type with returns.</li>
+</ul>
+<div class="mean"><b>What an IPO is:</b> a company sells its shares to the public for the first time. You bid for a fixed number of shares. You may get none, some, or all of them.</div>
+</section>
+
+<section aria-label="Market numbers">
+<h2>The market today</h2>
+<div class="grid">
+<div class="card"><div class="lbl">Nifty 50 · 9 Dec</div><div class="big">25,963.35</div><div class="note">Up 0.11%. Four rising days in a row.</div><div class="mean">A score that tracks India's 50 largest companies. Up means most big companies rose in value.</div></div>
+<div class="card"><div class="lbl">Sensex · 9 Dec</div><div class="big">84,512.45</div><div class="note">Up 0.13%.</div><div class="mean">The same idea with 30 companies, from the Bombay exchange. It almost always moves with the Nifty.</div></div>
+<div class="card"><div class="lbl">Loan interest · 8 Dec</div><div class="big">7.26%</div><div class="note">India's 10-year government bond yield.</div><div class="mean">What the government pays to borrow. Lower is good news for companies that borrow.</div></div>
+<div class="card"><div class="lbl">Oil price · 8 Dec</div><div class="big">$89.91</div><div class="note">Brent crude, per barrel.</div><div class="mean">India imports about 89% of its oil. A high price raises costs across the economy.</div></div>
+</div>
+</section>
+
+<section class="two">
+<div class="card">
+<h2>Is the market near a ceiling?</h2>
+<svg viewBox="0 0 640 120" role="img" aria-label="Scale: support 25,750 to 25,800, close 25,963, resistance 26,000 to 26,100">
+<line x1="20" y1="60" x2="620" y2="60" stroke="var(--line)" stroke-width="2"/>
+<rect x="150" y="52" width="150" height="16" fill="var(--bar2)" rx="2"/>
+<rect x="330" y="52" width="90" height="16" fill="var(--warn)" opacity=".55" rx="2"/>
+<circle cx="312" cy="60" r="7" fill="var(--bar)" stroke="var(--surface)" stroke-width="2"/>
+<text x="225" y="92" text-anchor="middle">25,750–25,800</text><text class="m" x="225" y="106" text-anchor="middle">floor</text>
+<text x="312" y="36" text-anchor="middle">25,963</text><text class="m" x="312" y="22" text-anchor="middle">now</text>
+<text x="375" y="92" text-anchor="middle">26,000–26,100</text><text class="m" x="375" y="106" text-anchor="middle">ceiling</text>
+</svg>
+<div class="mean"><b>What this means:</b> analysts see a "floor" where buyers usually step in and a "ceiling" where sellers appear. The market is stuck between them. Buying right under a ceiling is the weaker spot to start.</div>
+</div>
+<div class="card">
+<h2>Foreign money into India</h2>
+<svg viewBox="0 0 300 140" role="img" aria-label="Foreign net buying: November 16.7 billion dollars, December so far 1.7 billion dollars">
+<rect x="50" y="20" width="80" height="100" fill="var(--bar)" rx="3"/>
+<rect x="170" y="108" width="80" height="12" fill="var(--bar)" rx="3"/>
+<text x="90" y="14" text-anchor="middle">$16.7B</text><text x="210" y="102" text-anchor="middle">$1.7B</text>
+<text class="m" x="90" y="136" text-anchor="middle">November</text><text class="m" x="210" y="136" text-anchor="middle">Dec (to 9th)</text>
+</svg>
+<div class="mean"><b>What this means:</b> big overseas funds (called FIIs) push prices up when they buy. November was a record. December has slowed a lot, so the push is weaker now.</div>
+</div>
+</section>
+
+<section class="card">
+<h2>Opinions about the next year</h2>
+<ul>
+<li>Goldman Sachs expects the Nifty at 28,500 by December 2027.</li>
+<li>Morgan Stanley expects the Sensex at 95,000 by December 2027.</li>
+</ul>
+<div class="mean"><b>What this means:</b> these are guesses a year ahead. Banks revise them often. They say nothing about next week.</div>
+</section>
+
+<section class="card" id="metals">
+<h2>Gold and silver</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Gold (24K)</th><th>Silver</th></tr></thead>
+<tbody>
+<tr><td>Price, 9 Dec morning (MCX)</td><td>₹1,29,830 per 10 g</td><td>₹1,59,100 per kg</td></tr>
+<tr><td>Change in the last month</td><td>−9.2%</td><td>−14.3%</td></tr>
+<tr><td>All-time high</td><td>₹1,70,480 (29 Jan 2026)</td><td>₹4,02,490</td></tr>
+<tr><td>Below that high</td><td>−23.8%</td><td>−60.4%</td></tr>
+<tr><td>Lowest I could confirm in India, 4 Dec</td><td>₹1,26,282 per 10 g</td><td>₹1,53,708 per kg</td></tr>
+</tbody></table></div>
+<p class="note">Sources mix exchange (MCX) prices and shop prices. They differ by a few thousand rupees. Gold also carries 3% GST when you buy.</p>
+<div class="bars" aria-label="How far each metal is below its all-time high"><div class="bar w"><span>Gold</span><i style="width:39%"></i><span>−23.8% from peak</span></div><div class="bar w"><span>Silver</span><i style="width:100%"></i><span>−60.4% from peak</span></div></div>
+<div class="mean"><b>What moved prices:</b> on 9 December the US central bank (the Fed) raised interest rates by 0.25 points, to 4.00–4.25%, and signalled about 0.50 more by the end of 2027. Late that day gold rose about 2% to $3,832 and silver about 4.2% to $46.85. So today's Indian prices are probably above the table. I could not confirm today's live price, so check it before you act.</div>
+<div class="mean"><b>Why rates matter:</b> gold pays no interest. When interest rates rise, holding gold looks less attractive, and that is one reason it has fallen. Fear of war or inflation pushes it up. Silver also depends on factory demand, so it swings more.</div>
+
+<h3>Low-price check: when are both gold and silver cheap?</h3>
+<div class="banner note"><b>Honest limit:</b> this is a manual check, not an automatic alert. It works only while this page is open and only on the prices you type. It cannot send you a message. For a real alert, set price alerts in your broker or trading app at the same levels. Scheduled alerts from me need a paid plan.</div>
+<h3>Paste live data</h3>
+<div class="banner note">When hosted with GitHub Pages, this page automatically loads <b>data.json</b> updated by GitHub Actions every 30 minutes. A manual paste is still available as a fallback for local use or if the automatic update has not run yet.</div>
+<label for="live-json" style="margin-top:10px">Paste data.json here<textarea id="live-json" rows="5" spellcheck="false" placeholder='{ "fetchedAt": "...", "quotes": { ... }, "goldInrPer10g": 0, "silverInrPerKg": 0 }'></textarea></label>
+<p style="margin:8px 0"><button id="live-apply" type="button">Use this data</button> <button id="live-clear" type="button">Clear</button> <button id="live-refresh" type="button">Refresh from hosted data</button></p>
+<div id="live-out" class="mean" role="status" aria-live="polite" hidden></div>
+<div class="form">
+<label for="gold-now">Gold now (₹ per 10 g, MCX)<input id="gold-now" type="number" inputmode="decimal" min="0" step="10"></label>
+<label for="silver-now">Silver now (₹ per kg, MCX)<input id="silver-now" type="number" inputmode="decimal" min="0" step="10"></label>
+</div>
+<div class="form">
+<label for="gold-low">Gold buy zone: at or below<input id="gold-low" type="number" inputmode="decimal" min="0" step="10"></label>
+<label for="gold-deep">Gold deep low: at or below<input id="gold-deep" type="number" inputmode="decimal" min="0" step="10"></label>
+<label for="silver-low">Silver buy zone: at or below<input id="silver-low" type="number" inputmode="decimal" min="0" step="10"></label>
+<label for="silver-deep">Silver deep low: at or below<input id="silver-deep" type="number" inputmode="decimal" min="0" step="10"></label>
+</div>
+<div id="alert-status" class="status" role="status" aria-live="polite">Enter both prices.</div>
+<p style="margin-top:8px"><button id="reset-levels" type="button">Reset levels</button></p>
+<div class="mean"><b>How I set the starting levels:</b> the buy-zone levels (gold ₹1,27,000, silver ₹1,55,000) sit close to the 4 December lows. The deep-low levels (gold ₹1,20,000, silver ₹1,45,000) are my rough estimate. They come from the lowest US dollar prices in late November (gold about $3,515, silver about $42.9), which were about 8% under the 9 December levels. The rupee also moves, so treat these as guesses and change them. A price that hits a "low" can still fall further.</div>
+<h3>If you buy</h3>
+<ul>
+<li>An expert quoted in <i>Cafemutual</i> suggests buying in parts over three to six months, not all at once, because nobody can call the bottom.</li>
+<li>The same expert suggests gold at about 10–15% of what you invest, with silver as a smaller extra.</li>
+<li>Gold ETFs and gold funds hold gold for you, and you buy them like a share or a fund. They avoid the shop markup and the storage problem.</li>
+<li>US rate rises are a headwind for gold. A fall can continue even after a big drop.</li>
+</ul>
+</section>
+
+<section class="card" id="script">
+<h2>The live-data script</h2>
+<p>This is the program that fetches the prices. It runs on your own computer, not on this page, because a page like this one cannot load prices by itself. You need Node 18 or newer.</p>
+<ul>
+<li>Copy the code below and save it as <b>market-live.mjs</b>.</li>
+<li>Run <b>node market-live.mjs</b> in the same folder. It writes <b>data.json</b>.</li>
+<li>Paste that file into the box in the gold and silver section above.</li>
+</ul>
+<p class="note">I tested the logic on sample data but not against the live price source. Gold and silver come out as US futures prices in rupees, not MCX or shop prices.</p>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Show the code</summary>
+<p style="margin:10px 0"><button id="copy-script" type="button">Copy the code</button> <span id="copy-msg" class="note" role="status"></span></p>
+<pre id="script-code" style="overflow-x:auto;background:var(--tint);border:1px solid var(--line);border-radius:6px;padding:12px;font-family:var(--mono);font-size:.78rem;line-height:1.45;margin:0;max-height:480px;overflow-y:auto">#!/usr/bin/env node
+// market-live.mjs
+// Pulls live Nifty, Sensex, gold, silver, Brent and USD/INR, converts gold and
+// silver to rupees, and alerts when BOTH are at or below your low levels.
+//
+// Needs Node 18 or newer. No packages to install.
+//
+//   node market-live.mjs                 one check, prints a table, writes data.json
+//   node market-live.mjs --watch         check every 15 minutes until you stop it
+//   node market-live.mjs --watch --interval=5
+//
+// Settings are read from environment variables (all optional):
+//   GOLD_LOW=127000          gold buy zone, rupees per 10 g
+//   SILVER_LOW=155000        silver buy zone, rupees per kg
+//   GOLD_PREMIUM_PCT=0       extra % to add for import duty and local premium
+//   SILVER_PREMIUM_PCT=0     same for silver
+//   NTFY_TOPIC=your-random-topic       push alert through ntfy.sh (free)
+//   TELEGRAM_BOT_TOKEN=...  TELEGRAM_CHAT_ID=...   push alert through Telegram
+//
+// Data source: Yahoo Finance's unofficial chart endpoint. It has no key and no
+// promise of staying up. Gold and silver come from COMEX futures in US dollars,
+// converted with the USD/INR rate. That price is NOT the MCX price: it leaves
+// out import duty, GST and dealer premium. Calibrate with the *_PREMIUM_PCT
+// settings (see README text printed with --help).
+
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+const OUNCE_G = 31.1034768;
+
+export const SYMBOLS = {
+  nifty: "^NSEI",
+  sensex: "^BSESN",
+  goldUsd: "GC=F",
+  silverUsd: "SI=F",
+  brent: "BZ=F",
+  usdinr: "USDINR=X",
+};
+
+export function num(v, fallback) {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export function readConfig(env = process.env) {
+  return {
+    goldLow: num(env.GOLD_LOW, 127000),
+    silverLow: num(env.SILVER_LOW, 155000),
+    goldPremiumPct: num(env.GOLD_PREMIUM_PCT, 0),
+    silverPremiumPct: num(env.SILVER_PREMIUM_PCT, 0),
+    ntfyTopic: env.NTFY_TOPIC || "",
+    tgToken: env.TELEGRAM_BOT_TOKEN || "",
+    tgChat: env.TELEGRAM_CHAT_ID || "",
+  };
+}
+
+// Pull price, previous close and time out of one Yahoo chart response.
+export function parseQuote(json) {
+  const r = json?.chart?.result?.[0];
+  if (!r || !r.meta) throw new Error("no data in response");
+  const price = r.meta.regularMarketPrice;
+  if (!Number.isFinite(price)) throw new Error("no price in response");
+  const closes = (r.indicators?.quote?.[0]?.close || []).filter((x) =&gt; Number.isFinite(x));
+  const prev = closes.length &gt;= 2 ? closes[closes.length - 2] : r.meta.chartPreviousClose;
+  const changePct = Number.isFinite(prev) &amp;&amp; prev !== 0 ? ((price - prev) / prev) * 100 : null;
+  return { price, prev: Number.isFinite(prev) ? prev : null, changePct, time: r.meta.regularMarketTime || null };
+}
+
+async function fetchQuote(symbol) {
+  const url =
+    "https://query1.finance.yahoo.com/v8/finance/chart/" +
+    encodeURIComponent(symbol) +
+    "?interval=1d&amp;range=5d";
+  const res = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (market-live script)", Accept: "application/json" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return parseQuote(await res.json());
+}
+
+// Convert a dollar-per-ounce price into rupees per 10 g (gold) or per kg (silver).
+export function toInr(usdPerOz, usdinr, premiumPct, grams) {
+  return (usdPerOz * usdinr * (grams / OUNCE_G)) * (1 + premiumPct / 100);
+}
+
+export function evaluate(gold, silver, cfg) {
+  const gIn = gold &lt;= cfg.goldLow;
+  const sIn = silver &lt;= cfg.silverLow;
+  if (gIn &amp;&amp; sIn) return "buy";
+  if (gIn || sIn) return "wait";
+  return "none";
+}
+
+export async function collect(cfg, quoteFn = fetchQuote) {
+  const out = { fetchedAt: new Date().toISOString(), quotes: {}, errors: {} };
+  await Promise.all(
+    Object.entries(SYMBOLS).map(async ([key, sym]) =&gt; {
+      try {
+        out.quotes[key] = await quoteFn(sym);
+      } catch (e) {
+        out.errors[key] = String(e.message || e);
+      }
+    })
+  );
+  const q = out.quotes;
+  if (q.goldUsd &amp;&amp; q.usdinr) {
+    out.goldInrPer10g = toInr(q.goldUsd.price, q.usdinr.price, cfg.goldPremiumPct, 10);
+  }
+  if (q.silverUsd &amp;&amp; q.usdinr) {
+    out.silverInrPerKg = toInr(q.silverUsd.price, q.usdinr.price, cfg.silverPremiumPct, 1000);
+  }
+  if (out.goldInrPer10g != null &amp;&amp; out.silverInrPerKg != null) {
+    out.alertState = evaluate(out.goldInrPer10g, out.silverInrPerKg, cfg);
+  } else {
+    out.alertState = "unknown";
+  }
+  return out;
+}
+
+const fmt = (n, d = 2) =&gt;
+  n == null ? "n/a" : Number(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (n) =&gt; (n == null ? "" : (n &gt;= 0 ? "+" : "") + n.toFixed(2) + "%");
+
+export function render(d, cfg) {
+  const q = d.quotes;
+  const row = (name, x, unit = "") =&gt;
+    name.padEnd(26) + (x ? (fmt(x.price) + unit).padEnd(20) + pct(x.changePct) : "unavailable");
+  const lines = [];
+  lines.push("Checked " + new Date(d.fetchedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST");
+  lines.push(row("Nifty 50", q.nifty));
+  lines.push(row("Sensex", q.sensex));
+  lines.push(row("Brent crude (USD)", q.brent));
+  lines.push(row("USD/INR", q.usdinr));
+  lines.push(row("Gold COMEX (USD/oz)", q.goldUsd));
+  lines.push(row("Silver COMEX (USD/oz)", q.silverUsd));
+  lines.push(
+    "Gold in rupees".padEnd(26) +
+      (d.goldInrPer10g != null ? "Rs " + fmt(d.goldInrPer10g, 0) + " per 10 g (alert at or below " + fmt(cfg.goldLow, 0) + ")" : "n/a")
+  );
+  lines.push(
+    "Silver in rupees".padEnd(26) +
+      (d.silverInrPerKg != null ? "Rs " + fmt(d.silverInrPerKg, 0) + " per kg (alert at or below " + fmt(cfg.silverLow, 0) + ")" : "n/a")
+  );
+  const label = { buy: "BUY ZONE: gold and silver are both at or below your low levels.", wait: "WAIT: only one metal is at its low level.", none: "NO ALERT: neither metal is at its low level.", unknown: "Could not work out the alert (a price is missing)." };
+  lines.push("");
+  lines.push(label[d.alertState]);
+  const errs = Object.entries(d.errors);
+  if (errs.length) lines.push("Errors: " + errs.map(([k, v]) =&gt; k + " (" + v + ")").join(", "));
+  lines.push("Gold and silver here are COMEX prices converted to rupees. They are not MCX or shop prices.");
+  return lines.join("\n");
+}
+
+async function notify(text, cfg) {
+  const jobs = [];
+  if (cfg.ntfyTopic) {
+    jobs.push(
+      fetch("https://ntfy.sh/" + encodeURIComponent(cfg.ntfyTopic), {
+        method: "POST",
+        body: text,
+        headers: { Title: "Gold and silver buy zone" },
+        signal: AbortSignal.timeout(10000),
+      })
+    );
+  }
+  if (cfg.tgToken &amp;&amp; cfg.tgChat) {
+    jobs.push(
+      fetch("https://api.telegram.org/bot" + cfg.tgToken + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: cfg.tgChat, text }),
+        signal: AbortSignal.timeout(10000),
+      })
+    );
+  }
+  const results = await Promise.allSettled(jobs);
+  results.forEach((r) =&gt; {
+    if (r.status === "rejected") console.error("Notification failed:", String(r.reason?.message || r.reason));
+    else if (!r.value.ok) console.error("Notification failed: HTTP " + r.value.status);
+  });
+  if (!jobs.length) process.stdout.write("\x07"); // terminal bell when no push service is set
+}
+
+const STATE_FILE = ".alert-state.json";
+
+async function runOnce(cfg) {
+  const d = await collect(cfg);
+  console.log(render(d, cfg));
+  await writeFile("data.json", JSON.stringify(d, null, 2));
+  let prev = "";
+  try {
+    prev = JSON.parse(await readFile(STATE_FILE, "utf8")).state;
+  } catch {}
+  if (d.alertState === "buy" &amp;&amp; prev !== "buy") {
+    await notify(
+      "Gold Rs " + fmt(d.goldInrPer10g, 0) + " per 10 g and silver Rs " + fmt(d.silverInrPerKg, 0) + " per kg are both at or below your low levels. Buy in parts, not all at once.",
+      cfg
+    );
+  }
+  if (d.alertState !== "unknown") await writeFile(STATE_FILE, JSON.stringify({ state: d.alertState }));
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.includes("--help")) {
+    console.log("Usage: node market-live.mjs [--watch] [--interval=MINUTES]\nSee the comments at the top of this file for settings.");
+    return;
+  }
+  const cfg = readConfig();
+  const watch = args.includes("--watch");
+  const iv = args.find((a) =&gt; a.startsWith("--interval="));
+  const minutes = Math.max(1, num(iv?.split("=")[1], 15));
+  do {
+    try {
+      await runOnce(cfg);
+    } catch (e) {
+      console.error("Check failed:", String(e.message || e));
+    }
+    if (watch) await new Promise((r) =&gt; setTimeout(r, minutes * 60000));
+  } while (watch);
+}
+
+if (process.argv[1] &amp;&amp; import.meta.url === pathToFileURL(process.argv[1]).href) main();
+</pre>
+</details>
+</section>
+
+<section class="card" id="funds">
+<h2>Mutual funds: equity, debt and mixed</h2>
+<div class="mean"><b>What a mutual fund is:</b> many people put money into one pot and a manager invests it. Funds come in three families. <b>Equity</b> funds hold company shares. <b>Debt</b> funds hold loans to the government and companies. <b>Hybrid</b> funds hold a mix of both. Pick the family by <b>when you need the money</b>, not by last year's return.</div>
+
+<h3>1. The three families side by side</h3>
+<div class="scroll"><table class="l">
+<thead><tr><th>Family</th><th>What it holds</th><th>Its job</th><th>Risk</th><th>Keep it at least</th><th>Tax on gains (as I read it)</th></tr></thead>
+<tbody>
+<tr><td><b>Equity</b></td><td>Shares of companies</td><td>Grow your money</td><td class="bad">High. Can fall 10–30% in a bad year.</td><td>5 years or more</td><td>Sold within 12 months: 20%. After 12 months: 12.5% on gains above ₹1.25 lakh a year.</td></tr>
+<tr><td><b>Debt</b></td><td>Loans to government and companies</td><td>Keep money safe and earn steady interest</td><td class="good">Low to medium. Depends on type.</td><td>1 day to 5 years, by type</td><td>Gains are added to your income and taxed at your slab rate (units bought after 1 April 2023).</td></tr>
+<tr><td><b>Hybrid</b></td><td>Both, in one fund</td><td>A middle path in one purchase</td><td class="warn">Medium</td><td>3–5 years</td><td>Depends on the mix. About 65% or more in shares: taxed like equity. 35–65% in shares: 12.5% after 24 months. Mostly debt: slab rate.</td></tr>
+</tbody></table></div>
+<p class="note">Tax rules change and depend on your income. I am not a tax advisor. Confirm with the fund house or a CA before you sell.</p>
+
+<h3>2. Equity funds, type by type</h3>
+<div class="scroll"><table class="l">
+<thead><tr><th>Type</th><th>What it is</th><th>2026 so far (to 30 Sep)</th><th>My note</th></tr></thead>
+<tbody>
+<tr><td><b>Nifty 50 index fund</b></td><td>Copies India's 50 biggest companies. No manager guessing. Lowest cost.</td><td>Middle fund: 0.76% in 1 year, about 10.1% a year over 3 years</td><td><b>Best starting point.</b> Choose the direct plan with the lowest yearly cost.</td></tr>
+<tr><td>Large-cap fund</td><td>A manager picks from the top 100 companies.</td><td>−8.17%</td><td>You pay more than an index fund for the same area of the market.</td></tr>
+<tr><td>Flexi-cap fund</td><td>A manager picks any size of company.</td><td>−2.78%</td><td>Your result depends on one manager's choices.</td></tr>
+<tr><td>Multi-cap fund</td><td>At least 25% each in large, mid and small companies.</td><td>+1.10%</td><td>Spread by rule, not by manager's choice.</td></tr>
+<tr><td>Mid-cap fund</td><td>Medium-sized companies.</td><td>+0.56%</td><td>Bigger swings than large companies.</td></tr>
+<tr><td>Small-cap fund</td><td>Small companies.</td><td>+10.59%</td><td>Biggest rises and biggest falls. Keep it a small part, only with money you will not touch for years.</td></tr>
+<tr><td>International fund</td><td>Shares of foreign companies.</td><td>+21.21%</td><td>Good year, not a promise. Do not put in everything because of one year.</td></tr>
+<tr><td>Sector funds (pharma, technology)</td><td>Bets on one industry.</td><td>Pharma +13.98%, technology −20.27%</td><td>A 34-point gap between two sectors in nine months. Avoid as a beginner.</td></tr>
+</tbody></table></div>
+<div class="mean"><b>What this means:</b> the best category changes every year. Pharma and small-caps led this year. Large-caps lagged. If you buy last year's winner, you often buy near the top. An index fund removes that guess.</div>
+
+<h3>3. Debt funds, type by type</h3>
+<div class="scroll"><table class="l">
+<thead><tr><th>Type</th><th>Suits money needed in</th><th>1-year return (to late July 2026)</th><th>My note</th></tr></thead>
+<tbody>
+<tr><td><b>Overnight, liquid, money market</b></td><td>Under 6 months. Emergency money.</td><td>Liquid 6.19%, money market 6.04%</td><td>Safest of the funds. Better than a savings account for idle cash, but not guaranteed.</td></tr>
+<tr><td>Ultra-short, low-duration, short-duration</td><td>6 months to 3 years</td><td>Ultra-short 5.98%</td><td>Small price swings. Good for a goal one to three years away.</td></tr>
+<tr><td>Banking and PSU, corporate bond</td><td>6 months to 5 years</td><td>Not listed</td><td>Lend to high-rated issuers. Check the fund holds top-rated bonds.</td></tr>
+<tr><td>Medium duration, target maturity</td><td>3 to 5 years</td><td>Not listed</td><td>A target maturity fund ends on a set date, which helps if you have a fixed goal date.</td></tr>
+<tr><td>Credit risk</td><td>Only if you understand credit</td><td>7.98%</td><td class="bad">Higher return because it lends to weaker companies that can fail to repay. Avoid.</td></tr>
+<tr><td>Gilt, long duration</td><td>Rate-cycle bets</td><td>Gilt 2.9%, long duration 1.95%</td><td class="bad">Prices fall when interest rates rise. Not for safe money.</td></tr>
+</tbody></table></div>
+<div class="mean"><b>Why interest rates matter for debt funds:</b> when rates rise, the price of existing bonds falls. A fund with a three-year average maturity loses about 3% if rates rise 1 point. The RBI cut its rate to 5.25% in 2025 and was expected to pause through the rest of 2026. India's 10-year yield was about 6.83% on 30 July and 7.26% on 8 December, so it has risen. Longer funds hurt more when that happens. For safe money, stay short.</div>
+
+<h3>4. Hybrid funds, type by type</h3>
+<div class="scroll"><table class="l">
+<thead><tr><th>Type</th><th>Mix</th><th>Suits</th><th>Returns I found</th></tr></thead>
+<tbody>
+<tr><td><b>Conservative hybrid</b></td><td>75–90% debt, 10–25% shares</td><td>A little growth, mostly steady</td><td>1 year 1.30%, 3 years 6.82% a year</td></tr>
+<tr><td>Balanced hybrid</td><td>40–60% shares, 40–60% debt</td><td>True 50-50 mix. Few houses offer it.</td><td>Not given</td></tr>
+<tr><td>Aggressive hybrid</td><td>65–80% shares, 20–35% debt</td><td>Long-term growth with a cushion. 5 years or more.</td><td>1 year −0.62%, 3 years 9.22% a year</td></tr>
+<tr><td><b>Balanced advantage</b></td><td>Changes the share part automatically, as markets rise and fall</td><td>Moderate risk, 3–5 years, no timing decisions</td><td>3 years 8.96–11.13% a year, 5 years 8.76–13.89% (six funds)</td></tr>
+<tr><td>Equity savings</td><td>Net shares about 15–40%, rest debt and hedged positions</td><td>1–3 years, smoother ride</td><td>1 year 2.68%, 3 years 7.46%</td></tr>
+<tr><td>Arbitrage</td><td>Shares hedged so net exposure is small</td><td>Parking money for a few months, taxed like equity</td><td>1 year 5.83% (18 Sep 2026)</td></tr>
+<tr><td>Multi-asset</td><td>At least 10% each in shares, debt and gold (sometimes silver)</td><td>One fund that includes gold</td><td>1 year 6.66%, 3 years 13.15% a year</td></tr>
+</tbody></table></div>
+<p class="note">Returns come from different dates and different numbers of funds, so do not compare rows exactly. Multi-asset funds did well over three years partly because gold rose. Gold has since fallen.</p>
+
+<h3>5. Which family for which goal</h3>
+<p class="note">This is my rule of thumb by time, not advice tailored to you. I do not know your age, income or goals.</p>
+<div class="scroll"><table class="l">
+<thead><tr><th>You need the money in</th><th>Start with</th><th>Avoid</th></tr></thead>
+<tbody>
+<tr><td><b>Under 1 year</b></td><td>Liquid or money market fund</td><td>Any equity or hybrid fund</td></tr>
+<tr><td><b>1 to 3 years</b></td><td>Short-duration debt, or equity savings or arbitrage</td><td>Equity, credit risk, long-duration funds</td></tr>
+<tr><td><b>3 to 5 years</b></td><td>Balanced advantage or aggressive hybrid, with some debt</td><td>Small-cap, sector funds</td></tr>
+<tr><td><b>5 years or more</b></td><td>Nifty 50 index fund by monthly SIP. Gold at 10–15% of your total, as one expert suggested.</td><td>Putting everything in one sector or one year's winner</td></tr>
+</tbody></table></div>
+
+<h3>Funds I would look at first</h3>
+<div class="scroll"><table class="l">
+<thead><tr><th>Family</th><th>Fund</th><th>Numbers</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><b>Equity</b></td><td>A Nifty 50 index fund, direct growth, from a large fund house</td><td>Category cost 0.10–0.82%. Middle 3-year return about 10.1% a year.</td><td>I could not compare per-fund costs, so I am not naming one. Pick the lowest cost.</td></tr>
+<tr><td><b>Debt</b>, money needed within a year</td><td>Tata Money Market Fund</td><td>Cost 0.18%. Returns 6.57% (1 year), 7.44% (3 years). Size ₹32,701 cr.</td><td>Largest and cheap in the list I read.</td></tr>
+<tr><td><b>Debt</b>, emergency cash</td><td>PGIM India Liquid Fund</td><td>Cost 0.11%. 6.62% (1 year), 6.93% (3 years). Size ₹1,773 cr.</td><td>Lowest cost. Smaller fund.</td></tr>
+<tr><td><b>Debt</b>, 1–3 years</td><td>Franklin India Corporate Bond Fund</td><td>Cost 0.26%. 5.30% (1 year), 7.78% (3 years). Size ₹1,401 cr.</td><td>Lends to high-rated companies.</td></tr>
+<tr><td><b>Hybrid</b></td><td>HDFC Balanced Advantage Fund</td><td>Cost 1.30%. 10.60% (3 years), 13.89% (5 years). Size ₹1,01,432 cr.</td><td>Largest and best 5-year result of the five I saw.</td></tr>
+<tr><td><b>Hybrid</b>, alternative</td><td>ICICI Pru Balanced Advantage Fund</td><td>Cost 1.56%. 11.26% (3 years), 10.48% (5 years). Size ₹71,893 cr.</td><td>Large, with a good 3-year result.</td></tr>
+</tbody></table></div>
+<p class="note">Debt figures are Direct Growth plans as of 9 December 2026. They come from the first eight funds in one site's table, so this is not a full market screen. Balanced advantage figures are from 25 November, and the source did not say if the costs are for direct or regular plans. I found no multi-asset fund data. I would skip Nippon India Credit Risk Fund (it lends to weaker companies) and Bank of India Balanced Advantage Fund (only ₹175 cr and a 2.67% cost).</p>
+<h3>6. How to buy well</h3>
+<ul>
+<li>Choose <b>Direct</b> and <b>Growth</b>. "Regular" plans pay a seller from your money.</li>
+<li>Compare <b>yearly cost</b> first. Direct Nifty 50 funds range from 0.10% to 0.82%, and 18 of 23 cost 0.35% or less. Fund houses with one include Nippon India, Kotak, Axis, DSP, Edelweiss, Navi, Motilal Oswal, Bandhan, JioBlackRock and Zerodha. This is a list, not a ranking. I did not check each fund's cost or tracking error, so compare them on the fund house site.</li>
+<li>Use a monthly <b>SIP</b> so you buy at both high and low prices.</li>
+<li>Keep about six months of expenses in a liquid fund or savings account first. This is a common rule of thumb.</li>
+<li>Look at the fund once a year. Do not sell in a panic after a fall.</li>
+</ul>
+<div class="mean"><b>Ask yourself before picking:</b> when do you need this money, how much of it can you lose without trouble, and do you already hold six months of expenses in cash? Without those three answers, any fund name is a guess. I am not a financial advisor.</div>
+</section>
+
+<section class="card">
+<h2>InCred and Veritas, side by side (bidding closed 11 Dec)</h2>
+<div class="banner note">Bidding for these two closed on 11 December. Allotment is on 14 December and listing on 16 December. The demand figures below are earlier readings, not final ones.</div>
+<div class="scroll" style="margin-top:10px">
+<table>
+<thead><tr><th></th><th>InCred Holdings</th><th>Veritas Finance</th></tr></thead>
+<tbody>
+<tr><td>Raising</td><td>₹1,494 cr</td><td>₹1,184 cr</td></tr>
+<tr><td>Price per share</td><td>₹123–130</td><td>₹333–351</td></tr>
+<tr><td>Smallest bid (1 lot)</td><td>₹14,950 (115 shares)</td><td>₹14,742 (42 shares)</td></tr>
+<tr><td>Price vs yearly profit (P/E)</td><td>20.9x</td><td>16.7x</td></tr>
+<tr><td>Price vs net worth (P/B)</td><td>1.96x</td><td>1.37x</td></tr>
+<tr><td>Return on equity, FY26</td><td>10.2%</td><td>11.25%</td></tr>
+<tr><td>Bad loans (gross), FY26</td><td>2.10%</td><td>2.48%</td></tr>
+<tr><td>Demand so far</td><td>0.36x on day 1</td><td>0.32x on day 2</td></tr>
+<tr><td>Result day · listing day</td><td>14 Dec · 16 Dec</td><td>14 Dec · 16 Dec</td></tr>
+<tr><td>My verdict</td><td><span class="pill bad">Skip</span></td><td><span class="pill warn">Skip, or wait</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="mean"><b>How to read this:</b> P/E tells you how many years of today's profit you pay for. Lower is cheaper. "1x demand" means exactly the number of shares offered were bid for. Under 1x means not enough bids yet. Big investors usually bid late, so low numbers on early days are normal.</div>
+</section>
+
+<section class="card" id="open-ipos">
+<h2>IPOs still open or coming next</h2>
+<div class="banner note">Lalbaba Engineering and Fibe stay open until Monday 14 December. Both list on 17 December. I did not find subscription figures for either, so I cannot tell you how much demand they have. Carlsberg India is expected next week but its dates and price are not confirmed.</div>
+<div class="scroll" style="margin-top:10px">
+<table>
+<thead><tr><th></th><th>Lalbaba Engineering</th><th>Fibe (Social Worth Tech.)</th><th>Carlsberg India</th></tr></thead>
+<tbody>
+<tr><td>Business</td><td>Rail parts, seamless tubes, forgings</td><td>Digital loans for education, health, travel, solar</td><td>Beer maker, India's second largest (about 22% share, estimated)</td></tr>
+<tr><td>Bidding</td><td>10–14 Dec</td><td>10–14 Dec</td><td>Expected 14–16 Dec, not confirmed</td></tr>
+<tr><td>Price per share</td><td>₹400–422</td><td>₹170–179</td><td>Not announced</td></tr>
+<tr><td>Smallest bid</td><td>₹14,770 (35 shares)</td><td>₹14,857 (83 shares)</td><td>—</td></tr>
+<tr><td>Raising</td><td>₹967 cr (₹680 cr new, ₹287 cr owners selling)</td><td>₹1,385–1,418 cr (₹750 cr new, ₹668 cr owners selling)</td><td>About ₹6,600–6,700 cr, all owners selling</td></tr>
+<tr><td>Income FY24 → FY25 → FY26 (₹ cr)</td><td>599.5 → 771.6 → 1,093.7</td><td>771.9 → 1,208.9 → 1,584.6</td><td>FY25 8,906.5 → FY26 8,708.8 (down 2.2%)</td></tr>
+<tr><td>Profit FY24 → FY25 → FY26 (₹ cr)</td><td>26.6 → 42.4 → 71.4</td><td>101.3 → 113.7 → 257.5</td><td>Not reported in what I read</td></tr>
+<tr><td>Profit per ₹100 of income</td><td>₹4.4 → ₹5.5 → ₹6.5</td><td>₹13.1 → ₹9.4 → ₹16.2</td><td>—</td></tr>
+<tr><td>Debt</td><td>₹369 cr (Mar 2026). ₹1.41 of debt per ₹1 of net worth.</td><td>₹3,553 cr (Mar 2026), ₹4,258 cr (Sep 2026)</td><td>—</td></tr>
+<tr><td>Price vs yearly profit (P/E)</td><td>About 60x</td><td>About 21–26x (peer average about 37x)</td><td>—</td></tr>
+<tr><td>Grey market premium</td><td>₹83, about 20% (11 Dec)</td><td>Not found</td><td>—</td></tr>
+<tr><td>My verdict</td><td><span class="pill warn">Skip or very small</span></td><td><span class="pill warn">Small bid at most</span></td><td><span class="pill warn">Wait for the price</span></td></tr>
+</tbody></table>
+</div>
+<div class="mean"><b>Why these verdicts:</b>
+<ul style="margin-top:6px">
+<li><b>Lalbaba:</b> sales and profit are rising fast, but you pay about 60 years of this year's profit. Railways give 62% of its revenue and ten customers give 54%. Part of the money goes to repay debt (₹250 cr). The 20% grey market premium is an unofficial guess.</li>
+<li><b>Fibe:</b> profit more than doubled in FY26 and the price is lower than its peers. But it lends without collateral, its borrowing grew about 20% in six months, and its finance costs rose 78.6% in the first half of this year. Bad loans are 1.56%, up from 1.20% in March. One source rates it "selective for the long term" at 3 out of 5.</li>
+<li><b>Carlsberg:</b> the company is large and well known, but income fell slightly in FY26 and no profit figure was in what I read. The price is not set. Wait for it and read the papers before deciding.</li>
+</ul></div>
+<p class="note">I could not find a three-year balance sheet for these three. Lalbaba's net worth was ₹256 cr in March 2026. Fibe's net worth was not given. "High returns" cannot be promised by anyone. A high grey market premium has failed to hold on listing day many times.</p>
+</section>
+
+<section class="card">
+<h2>InCred Holdings</h2>
+<h3>What the company does</h3>
+<p>A private lender (NBFC) that gives personal loans, student loans, business loans and loans to smaller lenders. It has 178 branches in 22 states and UTs, about 6.2 lakh active customers and 3,429 employees. Personal loans are 57.6% of everything it has lent. KKR, a large investment firm, is one of its owners.</p>
+<h3>Profit and loss, last 3 years (₹ crore)</h3>
+<div class="scroll"><table>
+<thead><tr><th></th><th>FY24</th><th>FY25</th><th>FY26</th></tr></thead>
+<tbody>
+<tr><td>Income (revenue)</td><td>1,272.70</td><td>1,873.62</td><td>2,549.93</td></tr>
+<tr><td>Income growth</td><td>—</td><td>+47.2%</td><td>+36.1%</td></tr>
+<tr><td>Profit after tax</td><td>309.04</td><td>373.15</td><td>415.73</td></tr>
+<tr><td>Profit growth</td><td>—</td><td>+20.7%</td><td>+11.4%</td></tr>
+<tr><td>Profit per ₹100 of income</td><td>₹24.3</td><td>₹19.9</td><td>₹16.3</td></tr>
+</tbody></table></div>
+<div class="bars" aria-label="InCred profit after tax by year"><div class="bar"><span>FY24</span><i style="width:74%"></i><span>309</span></div><div class="bar"><span>FY25</span><i style="width:90%"></i><span>373</span></div><div class="bar"><span>FY26</span><i style="width:100%"></i><span>416</span></div></div>
+<h3>Balance sheet, last 3 years (₹ crore)</h3>
+<div class="scroll"><table>
+<thead><tr><th>At 31 March</th><th>FY24</th><th>FY25</th><th>FY26</th></tr></thead>
+<tbody>
+<tr class="sec"><td colspan="4">What it owns</td></tr>
+<tr><td>Total assets</td><td>8,767.62</td><td>12,500.53</td><td>15,720.14</td></tr>
+<tr><td>Loans it manages (AUM)</td><td>9,038.75</td><td>12,585.07</td><td>15,880.99</td></tr>
+<tr class="sec"><td colspan="4">What it owes and what is left for owners</td></tr>
+<tr><td>Borrowings (debt)</td><td>5,017.15</td><td>8,358.51</td><td>10,968.13</td></tr>
+<tr><td>Net worth (owners' money)</td><td>3,386.77</td><td>3,803.27</td><td>4,348.98</td></tr>
+<tr><td>Debt for every ₹1 of net worth</td><td>₹1.48</td><td>₹2.20</td><td>₹2.52</td></tr>
+<tr class="sec"><td colspan="4">Loan quality</td></tr>
+<tr><td>Bad loans (gross)</td><td>2.14%</td><td>2.08%</td><td>2.10%</td></tr>
+<tr><td>Bad loans after provisions (net)</td><td>0.85%</td><td>0.73%</td><td>0.77%</td></tr>
+<tr><td>Return on equity</td><td>10.41%</td><td>10.38%</td><td>10.20%</td></tr>
+</tbody></table></div>
+<div class="mean"><b>What this means:</b> the company is growing fast, but profit grows slower than income, so it keeps less of each rupee. Debt per rupee of owners' money has climbed from ₹1.48 to ₹2.52 (₹3.00 by September 2026). Return on equity is around 10%, which is not high for the risk of unsecured loans.</div>
+<h3>Points that worry me</h3>
+<ul>
+<li>Unsecured loans (no collateral) are 77% of all loans, up from 67% in FY24.</li>
+<li>About half the issue (₹744 cr) is existing owners selling. The company gets none of that money.</li>
+<li>RBI inspection findings forced the company to revise earlier bad-loan and capital figures.</li>
+<li>Over half of new student loans go to students heading to the UK and Ireland. One country group, one risk.</li>
+</ul>
+<h3>Recent news</h3>
+<ul>
+<li><b>8 Dec:</b> raised ₹445 cr from 19 anchor investors (big funds that commit before the public) ahead of the IPO.</li>
+<li><b>9 Dec:</b> opened to the public. Day 1 demand was 0.36x, with retail investors at 0.05x.</li>
+<li>KKR is selling about 4 crore shares in this IPO.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Veritas Finance</h2>
+<h3>What the company does</h3>
+<p>A Chennai-based lender that does not take deposits. It gives business loans, small working-capital loans, home loans and loans against used commercial vehicles, mainly to small businesses and self-employed people. It has 466 branches in 10 states and one union territory and a loan book of ₹10,547 cr (September 2026). It has no single promoter. Norwest, British International Investment, Kedaara, Multiples and Lok Capital are among its shareholders.</p>
+<h3>Profit and loss, last 3 years (₹ crore)</h3>
+<div class="scroll"><table>
+<thead><tr><th></th><th>FY24</th><th>FY25</th><th>FY26</th></tr></thead>
+<tbody>
+<tr><td>Total income</td><td>1,117.49</td><td>1,557.40</td><td>1,848.60</td></tr>
+<tr><td>Income growth</td><td>—</td><td>+39.4%</td><td>+18.7%</td></tr>
+<tr><td>Profit after tax</td><td>245.05</td><td>295.11</td><td>330.40</td></tr>
+<tr><td>Profit growth</td><td>—</td><td>+20.4%</td><td>+12.0%</td></tr>
+<tr><td>Profit per ₹100 of income</td><td>₹21.9</td><td>₹18.9</td><td>₹17.9</td></tr>
+</tbody></table></div>
+<div class="bars" aria-label="Veritas profit after tax by year"><div class="bar"><span>FY24</span><i style="width:74%"></i><span>245</span></div><div class="bar"><span>FY25</span><i style="width:89%"></i><span>295</span></div><div class="bar"><span>FY26</span><i style="width:100%"></i><span>330</span></div></div>
+<h3>Balance sheet, last 3 years (₹ crore)</h3>
+<div class="scroll"><table>
+<thead><tr><th>At 31 March</th><th>FY24</th><th>FY25</th><th>FY26</th></tr></thead>
+<tbody>
+<tr class="sec"><td colspan="4">What it owns</td></tr>
+<tr><td>Total assets</td><td colspan="3" style="text-align:right">Not given in the sources I could read</td></tr>
+<tr><td>Loan book (AUM)</td><td>5,723.79</td><td>7,348.64</td><td>9,134.29</td></tr>
+<tr class="sec"><td colspan="4">What it owes and what is left for owners</td></tr>
+<tr><td>Borrowings (debt)</td><td>3,995.81</td><td>5,629.24</td><td>7,374.10</td></tr>
+<tr><td>Net worth (owners' money)</td><td>2,329.55</td><td>2,783.18</td><td>3,127.66</td></tr>
+<tr><td>Debt for every ₹1 of net worth</td><td>₹1.72</td><td>₹2.02</td><td>₹2.36</td></tr>
+<tr class="sec"><td colspan="4">Loan quality</td></tr>
+<tr><td>Bad loans (gross)</td><td>1.79%</td><td>2.21%</td><td>2.48%</td></tr>
+<tr><td>Return on net worth</td><td>12.27%</td><td>11.52%</td><td>11.25%</td></tr>
+</tbody></table></div>
+<p class="note">Sources differ slightly on FY26 income (₹1,848.60 cr and ₹1,844.21 cr). I show the first.</p>
+<div class="mean"><b>What this means:</b> bad loans rose every year, from 1.79% to 2.48%. The money set aside for bad loans fell from 53% to 45% of them. Debt per rupee of owners' money rose from ₹1.72 to ₹2.36. Price is lower than InCred on both P/E and P/B, but the quality of the loan book is weakening.</div>
+<h3>Points that worry me</h3>
+<ul>
+<li>43% of its loans are in Tamil Nadu and 32% in Andhra Pradesh and Telangana. A bad year in two regions hurts it badly.</li>
+<li>Operating cash flow was negative ₹1,440 cr in FY26. It relies on outside borrowing to keep lending.</li>
+<li>The company reports twelve pending criminal cases, several linked to loan recovery.</li>
+<li>Its returns are below listed peers, and the interest it earns per loan is falling.</li>
+</ul>
+<h3>Recent news</h3>
+<ul>
+<li><b>8 Dec:</b> anchor investors took about 30% of the issue, roughly ₹355 cr.</li>
+<li>The issue is ₹900 cr of new shares plus a ₹283.57 cr sale by existing owners. The company earlier refiled its papers with a smaller offer size.</li>
+<li><b>10 Dec (day 2):</b> overall demand was 0.32x. Large institutions were at 1.00x, retail at 0.06x.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Encube Ethicals</h2>
+<p>This pharma IPO closed on 7 December with about 82–86x demand and listed on 10 December. You can no longer apply. I did not find its listing price, so I will not guess a result. Do not buy it just because demand was high. High demand before listing does not decide where the price goes after.</p>
+</section>
+
+<section class="card">
+<h2>What a careful beginner would do</h2>
+<ul>
+<li><b>Do not rush.</b> Missing an IPO costs nothing. A bad IPO can cost you money and lock up your cash.</li>
+<li><b>If you still want one,</b> Veritas is cheaper by price, but you must accept rising bad loans and heavy dependence on two regions. InCred costs more and earns less per rupee of owners' money.</li>
+<li><b>Never bid with money you need within a year.</b> Use only an amount you can lose.</li>
+<li><b>Do not use the grey market premium (GMP) as proof.</b> It is an unofficial price quoted outside the exchange. Reports for these two were between ₹0 and ₹5.</li>
+<li><b>For ordinary shares:</b> I have not researched individual shares today, so I will not name any. A safer start for a beginner is a low-cost index fund that follows the Nifty 50, bought in small amounts every month.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Keeping this current</h2>
+<div class="mean"><b>Honest limit:</b> this page is a snapshot. It cannot pull live prices by itself, and your plan does not include scheduled tasks that would refresh it around the clock. The banner at the top turns red if the data is more than 24 hours old. To refresh it, ask me to update it. For live prices at any hour use the official pages below.</div>
+<p style="margin-top:10px">Live official pages: <a href="https://www.nseindia.com/" target="_blank" rel="noopener">NSE</a> · <a href="https://www.bseindia.com/" target="_blank" rel="noopener">BSE</a> · <a href="https://www.nseindia.com/market-data/all-upcoming-issues-ipo" target="_blank" rel="noopener">NSE IPO list</a>.</p>
+</section>
+
+<section class="card">
+<h2>Words explained</h2>
+<dl>
+<dt>Share</dt><dd>A small slice of ownership in a company.</dd>
+<dt>Nifty / Sensex</dt><dd>Scores that show how big companies are doing overall.</dd>
+<dt>IPO</dt><dd>First sale of a company's shares to the public.</dd>
+<dt>Lot</dt><dd>The smallest bundle of shares you can bid for.</dd>
+<dt>Subscription (2x)</dt><dd>How many times the shares on offer were bid for. 2x means twice as many bids as shares.</dd>
+<dt>GMP</dt><dd>Grey market premium. An unofficial guess of the listing price. Not reliable.</dd>
+<dt>Listing</dt><dd>The day the shares start trading on the exchange.</dd>
+<dt>Anchor investor</dt><dd>A large fund that commits before the public sale opens.</dd>
+<dt>NBFC</dt><dd>A lender that works like a bank but is not a bank.</dd>
+<dt>Profit after tax</dt><dd>What is left of income after all costs and tax.</dd>
+<dt>Net worth</dt><dd>What would be left for owners if the company paid all its debts.</dd>
+<dt>Borrowings</dt><dd>Money the company owes to banks and others.</dd>
+<dt>Bad loans (NPA)</dt><dd>Loans where borrowers have stopped paying.</dd>
+<dt>P/E, P/B</dt><dd>Price compared with yearly profit, and with net worth. Lower looks cheaper.</dd>
+<dt>FII</dt><dd>Foreign institutional investor. A big overseas fund.</dd>
+<dt>Equity fund</dt><dd>A fund that holds company shares. Higher growth, higher risk.</dd>
+<dt>Debt fund</dt><dd>A fund that holds loans to the government and companies. Steadier.</dd>
+<dt>Hybrid fund</dt><dd>A fund that holds both shares and debt.</dd>
+<dt>Slab rate</dt><dd>The income tax rate that applies to your total income.</dd>
+<dt>Duration</dt><dd>How sensitive a debt fund is to interest rate changes. Longer means bigger swings.</dd>
+<dt>Mutual fund</dt><dd>A pot of many people's money, invested by a manager.</dd>
+<dt>Index fund</dt><dd>A fund that copies an index like the Nifty 50. Low cost.</dd>
+<dt>SIP</dt><dd>Systematic investment plan. A fixed amount invested every month.</dd>
+<dt>Direct plan</dt><dd>A version of a fund with no seller commission. Cheaper than "Regular".</dd>
+<dt>Expense ratio</dt><dd>The yearly fee the fund charges, as a percent of your money.</dd>
+<dt>ETF</dt><dd>A fund you buy and sell like a share. Gold ETFs hold gold.</dd>
+<dt>MCX</dt><dd>The exchange where gold and silver futures trade in India.</dd>
+<dt>GST</dt><dd>Sales tax. 3% on gold purchases.</dd>
+<dt>₹1 cr</dt><dd>One crore rupees, which is ten million.</dd>
+</dl>
+</section>
+
+<footer class="note">Sources: <a href="https://ticker.finology.in/discover/market-update/incred-holdings-ipo-analysis" target="_blank" rel="noopener">Finology on InCred</a>, <a href="https://www.angelone.in/news/research/incred-holdings-ipo-research-report-december-8-2026-business-overview-financial-performance-and-key-risks" target="_blank" rel="noopener">Angel One on InCred</a>, <a href="https://insights.dsij.in/dsijarticledetail/veritas-finance-ipo-strong-growth-diversified-lending-and-attractive-book-valuation-should-you-subscribe" target="_blank" rel="noopener">DSIJ on Veritas</a>, <a href="https://univest.in/blogs/veritas-finance-initial-public-offering-day-3-subscription-11-december-2026" target="_blank" rel="noopener">Univest on Veritas</a>, <a href="https://hdfcsky.com/news/market-close-report-today-december-9-2026-sensex-nifty-end-marginally-higher-ahead-of-fed-rate-decision" target="_blank" rel="noopener">HDFC Sky market close</a>, <a href="https://entrackr.com/news/incred-holdings-secures-rs-445-cr-from-anchor-investors-ahead-of-rs-1494-cr-ipo-12878512" target="_blank" rel="noopener">Entrackr</a>, Business Today, Bajaj Broking. Gold and silver: <a href="https://startuptalky.com/news/gold-silver-rate-today-8-december-2026/" target="_blank" rel="noopener">StartupTalky</a>, <a href="https://www.goodreturns.in/news/gold-silver-rate-today-live-4-december-2026-comex-mcx-gold-price-silver-price-24k-22k-18k-gold-rates-1551391.html" target="_blank" rel="noopener">Goodreturns 4 Dec</a>, <a href="https://www.angelone.in/news/commodities/check-mcx-gold-and-silver-prices-today-across-new-delhi-mumbai-and-chennai-on-december-9-2026" target="_blank" rel="noopener">Angel One 9 Dec</a>, <a href="https://www.kitco.com/news/article/2026-12-09/gold-jumps-nearly-2-silver-surges-over-4-after-fed-rate-hike-kitco-pm" target="_blank" rel="noopener">Kitco</a>, <a href="https://247wallst.com/investing/2026/12/01/gold-and-silver-prices-just-fell-for-a-third-straight-month/" target="_blank" rel="noopener">24/7 Wall St</a>, <a href="https://cafemutual.com/news/industry/39511-commodity-outlook-december-2026-experts-suggest-buying-gold-and-silver-in-parts-as-prices-fall" target="_blank" rel="noopener">Cafemutual</a>. Funds: <a href="https://www.wrightresearch.in/mutual-fund/best-nifty-50-index-funds-in-india-equity-mutual-funds-list/" target="_blank" rel="noopener">Wright Research</a>. Open IPOs: <a href="https://www.indiaipo.in/ipo-blogs/lalbaba-engineering-ipo" target="_blank" rel="noopener">Lalbaba</a>, <a href="https://chanakyanipothi.com/social-worth-technologies-ipo-review/" target="_blank" rel="noopener">Fibe</a>, <a href="https://lapaasvoice.com/carlsberg-india-targets-%E2%82%B96700-crore-ipo-launch-next-week-price-band-expected-on-december-9/" target="_blank" rel="noopener">Carlsberg</a>, <a href="https://www.ipoji.com/blog/mainboard-ipos-december-2026/" target="_blank" rel="noopener">IPO calendar</a>. Funds: <a href="https://www.indmoney.com/mutual-funds/top-10/debt" target="_blank" rel="noopener">INDmoney debt</a>, <a href="https://www.angelone.in/news/mutual-funds/top-5-balanced-advantage-swp-mutual-funds-for-dynamic-asset-allocation-for-december-2026" target="_blank" rel="noopener">Angel One balanced advantage</a>. Veritas total assets were not available. This is information, not investment advice.</footer>
+</div>
+
+<script>
+(function(){
+  var asOf=new Date("2026-12-11T13:30:00+05:30");
+  var el=document.getElementById("fresh");
+  var hours=(Date.now()-asOf.getTime())/36e5;
+  if(hours>24){
+    el.className="banner stale note";
+    el.textContent="This data is about "+Math.floor(hours/24)+" day(s) old (collected 11 December 2026). Prices and IPO status have changed. Ask Claude to refresh it before you rely on it.";
+  }
+})();
+</script>
+<script>
+(function(){
+  var KEY="mid-levels-v1";
+  var levelIds=["gold-low","gold-deep","silver-low","silver-deep"];
+  var defaults={"gold-now":129830,"silver-now":159100,"gold-low":127000,"gold-deep":120000,"silver-low":155000,"silver-deep":145000};
+  function load(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):{}}catch(e){return {}}}
+  function save(){
+    var o={};levelIds.forEach(function(id){o[id]=num(id)});
+    try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+  }
+  function el(id){return document.getElementById(id)}
+  function num(id){var v=parseFloat(el(id).value);return isFinite(v)?v:null}
+  function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+  function gap(price,level){return ((price-level)/level*100).toFixed(1)}
+  function render(){
+    var box=el("alert-status");
+    var g=num("gold-now"),s=num("silver-now"),gl=num("gold-low"),sl=num("silver-low"),gd=num("gold-deep"),sd=num("silver-deep");
+    if(g===null||s===null||gl===null||sl===null){box.className="status";box.textContent="Enter both prices and both buy-zone levels.";return}
+    var gIn=g<=gl,sIn=s<=sl;
+    var deep=(gd!==null&&sd!==null&&g<=gd&&s<=sd);
+    if(gIn&&sIn){
+      box.className="status buy";
+      box.textContent="BUY ZONE: gold ("+inr(g)+") and silver ("+inr(s)+") are both at or below your low levels."+(deep?" Both are also at the deep-low level.":"")+" Buy in parts, not all at once.";
+    }else if(gIn||sIn){
+      box.className="status wait";
+      box.textContent="WAIT: only "+(gIn?"gold":"silver")+" is at its low level. Your rule needs both. "+(gIn?"Silver is "+gap(s,sl)+"% above its level.":"Gold is "+gap(g,gl)+"% above its level.");
+    }else{
+      box.className="status";
+      box.textContent="NO ALERT: gold is "+gap(g,gl)+"% above its buy-zone level and silver is "+gap(s,sl)+"% above its level.";
+    }
+  }
+  var saved=load();
+  Object.keys(defaults).forEach(function(id){
+    var e=el(id);if(!e)return;
+    var v=(saved[id]!=null&&levelIds.indexOf(id)>-1)?saved[id]:defaults[id];
+    e.value=v;
+    e.addEventListener("input",function(){if(levelIds.indexOf(id)>-1)save();render()});
+  });
+  var r=el("reset-levels");
+  if(r)r.addEventListener("click",function(){levelIds.forEach(function(id){el(id).value=defaults[id]});save();render()});
+  render();
+})();
+</script>
+<script>
+(function(){
+  function el(id){return document.getElementById(id)}
+  var out=el("live-out"),box=el("live-json");
+  if(!out||!box)return;
+  function isNum(v){return typeof v==="number"&&isFinite(v)}
+  function f(n,d){return n.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d})}
+  function add(parent,tag,text,cls){var n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n}
+  function show(msg,bad){
+    out.hidden=false;out.textContent="";
+    var p=add(out,"p",msg);p.style.margin="0";if(bad)p.className="bad";
+  }
+  function apply(){
+    var raw=box.value.trim();
+    if(!raw){show("Paste the contents of data.json first.",true);return}
+    if(raw.length>100000){show("That is too large to be data.json.",true);return}
+    var d;
+    try{d=JSON.parse(raw)}catch(e){show("This is not valid JSON. Copy the whole file, from the first { to the last }.",true);return}
+    var q=(d&&d.quotes&&typeof d.quotes==="object")?d.quotes:{};
+    var when=new Date(d&&d.fetchedAt);
+    if(isNaN(when.getTime())){show("This file has no valid time stamp. Run the script again and paste the new data.json.",true);return}
+    var g=d.goldInrPer10g,s=d.silverInrPerKg;
+    if(!isNum(g)||!isNum(s)){show("Gold or silver is missing from this data. Check the Errors line the script printed.",true);return}
+    var mins=Math.round((Date.now()-when.getTime())/60000);
+    out.hidden=false;out.textContent="";
+    var head=add(out,"p","Data from "+when.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST ("+(mins<1?"just now":mins<90?mins+" minutes ago":Math.round(mins/60)+" hours ago")+").");
+    head.style.margin="0 0 6px";
+    if(mins>60)add(out,"p","This data is more than an hour old. Run the script again for fresh prices.","warn").style.margin="0 0 6px";
+    var rows=[["Nifty 50","nifty",2],["Sensex","sensex",2],["Brent (USD)","brent",2],["USD/INR","usdinr",2]];
+    var ul=add(out,"ul","");
+    rows.forEach(function(r){
+      var x=q[r[1]];
+      var t=r[0]+": ";
+      if(x&&isNum(x.price)){t+=f(x.price,r[2]);if(isNum(x.changePct))t+="  ("+(x.changePct>=0?"+":"")+x.changePct.toFixed(2)+"%)"}else t+="not available";
+      add(ul,"li",t);
+    });
+    add(ul,"li","Gold: ₹"+f(g,0)+" per 10 g");
+    add(ul,"li","Silver: ₹"+f(s,0)+" per kg");
+    var errs=(d.errors&&typeof d.errors==="object")?Object.keys(d.errors):[];
+    if(errs.length)add(out,"p","Not available in this run: "+errs.join(", ")+".","note");
+    add(out,"p","Gold and silver here are US futures prices converted to rupees. They are not MCX or shop prices unless you set the premium in the script. The alert above uses the levels on this page.","note");
+    el("gold-now").value=Math.round(g);
+    el("silver-now").value=Math.round(s);
+    el("gold-now").dispatchEvent(new Event("input",{bubbles:true}));
+    el("silver-now").dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  el("live-apply").addEventListener("click",apply);
+  el("live-clear").addEventListener("click",function(){box.value="";out.hidden=true;out.textContent=""});
+  function refreshHosted(){
+    fetch("./data.json?ts="+Date.now(),{cache:"no-store"}).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      return r.text();
+    }).then(function(text){
+      box.value=text;
+      apply();
+    }).catch(function(){
+      show("Hosted data.json is not available yet. Run the GitHub Action once, or paste data.json manually.",true);
+    });
+  }
+  var refresh=el("live-refresh");
+  if(refresh)refresh.addEventListener("click",refreshHosted);
+  refreshHosted();
+  setInterval(refreshHosted,15*60*1000);
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById("copy-script"),pre=document.getElementById("script-code"),m=document.getElementById("copy-msg");
+  if(!b||!pre)return;
+  function sel(){var r=document.createRange();r.selectNodeContents(pre);var x=window.getSelection();x.removeAllRanges();x.addRange(r)}
+  b.addEventListener("click",function(){
+    var t=pre.textContent;
+    function fallback(){sel();m.textContent="Copy did not work here. The code is selected, so press Ctrl+C or Cmd+C."}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){m.textContent="Copied."},fallback)}else fallback();
+    }catch(e){fallback()}
+  });
+})();
+</script>

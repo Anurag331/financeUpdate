@@ -1,0 +1,223 @@
+#!/usr/bin/env node
+// market-live.mjs
+// Pulls live Nifty, Sensex, gold, silver, Brent and USD/INR, converts gold and
+// silver to rupees, and alerts when BOTH are at or below your low levels.
+//
+// Needs Node 18 or newer. No packages to install.
+//
+//   node market-live.mjs                 one check, prints a table, writes data.json
+//   node market-live.mjs --watch         check every 15 minutes until you stop it
+//   node market-live.mjs --watch --interval=5
+//
+// Settings are read from environment variables (all optional):
+//   GOLD_LOW=127000          gold buy zone, rupees per 10 g
+//   SILVER_LOW=155000        silver buy zone, rupees per kg
+//   GOLD_PREMIUM_PCT=0       extra % to add for import duty and local premium
+//   SILVER_PREMIUM_PCT=0     same for silver
+//   NTFY_TOPIC=your-random-topic       push alert through ntfy.sh (free)
+//   TELEGRAM_BOT_TOKEN=...  TELEGRAM_CHAT_ID=...   push alert through Telegram
+//
+// Data source: Yahoo Finance's unofficial chart endpoint. It has no key and no
+// promise of staying up. Gold and silver come from COMEX futures in US dollars,
+// converted with the USD/INR rate. That price is NOT the MCX price: it leaves
+// out import duty, GST and dealer premium. Calibrate with the *_PREMIUM_PCT
+// settings (see README text printed with --help).
+
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+const OUNCE_G = 31.1034768;
+
+export const SYMBOLS = {
+  nifty: "^NSEI",
+  sensex: "^BSESN",
+  goldUsd: "GC=F",
+  silverUsd: "SI=F",
+  brent: "BZ=F",
+  usdinr: "USDINR=X",
+};
+
+export function num(v, fallback) {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export function readConfig(env = process.env) {
+  return {
+    goldLow: num(env.GOLD_LOW, 127000),
+    silverLow: num(env.SILVER_LOW, 155000),
+    goldPremiumPct: num(env.GOLD_PREMIUM_PCT, 0),
+    silverPremiumPct: num(env.SILVER_PREMIUM_PCT, 0),
+    ntfyTopic: env.NTFY_TOPIC || "",
+    tgToken: env.TELEGRAM_BOT_TOKEN || "",
+    tgChat: env.TELEGRAM_CHAT_ID || "",
+  };
+}
+
+// Pull price, previous close and time out of one Yahoo chart response.
+export function parseQuote(json) {
+  const r = json?.chart?.result?.[0];
+  if (!r || !r.meta) throw new Error("no data in response");
+  const price = r.meta.regularMarketPrice;
+  if (!Number.isFinite(price)) throw new Error("no price in response");
+  const closes = (r.indicators?.quote?.[0]?.close || []).filter((x) => Number.isFinite(x));
+  const prev = closes.length >= 2 ? closes[closes.length - 2] : r.meta.chartPreviousClose;
+  const changePct = Number.isFinite(prev) && prev !== 0 ? ((price - prev) / prev) * 100 : null;
+  return { price, prev: Number.isFinite(prev) ? prev : null, changePct, time: r.meta.regularMarketTime || null };
+}
+
+async function fetchQuote(symbol) {
+  const url =
+    "https://query1.finance.yahoo.com/v8/finance/chart/" +
+    encodeURIComponent(symbol) +
+    "?interval=1d&range=5d";
+  const res = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (market-live script)", Accept: "application/json" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return parseQuote(await res.json());
+}
+
+// Convert a dollar-per-ounce price into rupees per 10 g (gold) or per kg (silver).
+export function toInr(usdPerOz, usdinr, premiumPct, grams) {
+  return (usdPerOz * usdinr * (grams / OUNCE_G)) * (1 + premiumPct / 100);
+}
+
+export function evaluate(gold, silver, cfg) {
+  const gIn = gold <= cfg.goldLow;
+  const sIn = silver <= cfg.silverLow;
+  if (gIn && sIn) return "buy";
+  if (gIn || sIn) return "wait";
+  return "none";
+}
+
+export async function collect(cfg, quoteFn = fetchQuote) {
+  const out = { fetchedAt: new Date().toISOString(), quotes: {}, errors: {} };
+  await Promise.all(
+    Object.entries(SYMBOLS).map(async ([key, sym]) => {
+      try {
+        out.quotes[key] = await quoteFn(sym);
+      } catch (e) {
+        out.errors[key] = String(e.message || e);
+      }
+    })
+  );
+  const q = out.quotes;
+  if (q.goldUsd && q.usdinr) {
+    out.goldInrPer10g = toInr(q.goldUsd.price, q.usdinr.price, cfg.goldPremiumPct, 10);
+  }
+  if (q.silverUsd && q.usdinr) {
+    out.silverInrPerKg = toInr(q.silverUsd.price, q.usdinr.price, cfg.silverPremiumPct, 1000);
+  }
+  if (out.goldInrPer10g != null && out.silverInrPerKg != null) {
+    out.alertState = evaluate(out.goldInrPer10g, out.silverInrPerKg, cfg);
+  } else {
+    out.alertState = "unknown";
+  }
+  return out;
+}
+
+const fmt = (n, d = 2) =>
+  n == null ? "n/a" : Number(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (n) => (n == null ? "" : (n >= 0 ? "+" : "") + n.toFixed(2) + "%");
+
+export function render(d, cfg) {
+  const q = d.quotes;
+  const row = (name, x, unit = "") =>
+    name.padEnd(26) + (x ? (fmt(x.price) + unit).padEnd(20) + pct(x.changePct) : "unavailable");
+  const lines = [];
+  lines.push("Checked " + new Date(d.fetchedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST");
+  lines.push(row("Nifty 50", q.nifty));
+  lines.push(row("Sensex", q.sensex));
+  lines.push(row("Brent crude (USD)", q.brent));
+  lines.push(row("USD/INR", q.usdinr));
+  lines.push(row("Gold COMEX (USD/oz)", q.goldUsd));
+  lines.push(row("Silver COMEX (USD/oz)", q.silverUsd));
+  lines.push(
+    "Gold in rupees".padEnd(26) +
+      (d.goldInrPer10g != null ? "Rs " + fmt(d.goldInrPer10g, 0) + " per 10 g (alert at or below " + fmt(cfg.goldLow, 0) + ")" : "n/a")
+  );
+  lines.push(
+    "Silver in rupees".padEnd(26) +
+      (d.silverInrPerKg != null ? "Rs " + fmt(d.silverInrPerKg, 0) + " per kg (alert at or below " + fmt(cfg.silverLow, 0) + ")" : "n/a")
+  );
+  const label = { buy: "BUY ZONE: gold and silver are both at or below your low levels.", wait: "WAIT: only one metal is at its low level.", none: "NO ALERT: neither metal is at its low level.", unknown: "Could not work out the alert (a price is missing)." };
+  lines.push("");
+  lines.push(label[d.alertState]);
+  const errs = Object.entries(d.errors);
+  if (errs.length) lines.push("Errors: " + errs.map(([k, v]) => k + " (" + v + ")").join(", "));
+  lines.push("Gold and silver here are COMEX prices converted to rupees. They are not MCX or shop prices.");
+  return lines.join("\n");
+}
+
+async function notify(text, cfg) {
+  const jobs = [];
+  if (cfg.ntfyTopic) {
+    jobs.push(
+      fetch("https://ntfy.sh/" + encodeURIComponent(cfg.ntfyTopic), {
+        method: "POST",
+        body: text,
+        headers: { Title: "Gold and silver buy zone" },
+        signal: AbortSignal.timeout(10000),
+      })
+    );
+  }
+  if (cfg.tgToken && cfg.tgChat) {
+    jobs.push(
+      fetch("https://api.telegram.org/bot" + cfg.tgToken + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: cfg.tgChat, text }),
+        signal: AbortSignal.timeout(10000),
+      })
+    );
+  }
+  const results = await Promise.allSettled(jobs);
+  results.forEach((r) => {
+    if (r.status === "rejected") console.error("Notification failed:", String(r.reason?.message || r.reason));
+    else if (!r.value.ok) console.error("Notification failed: HTTP " + r.value.status);
+  });
+  if (!jobs.length) process.stdout.write("\x07"); // terminal bell when no push service is set
+}
+
+const STATE_FILE = ".alert-state.json";
+
+async function runOnce(cfg) {
+  const d = await collect(cfg);
+  console.log(render(d, cfg));
+  await writeFile("data.json", JSON.stringify(d, null, 2));
+  let prev = "";
+  try {
+    prev = JSON.parse(await readFile(STATE_FILE, "utf8")).state;
+  } catch {}
+  if (d.alertState === "buy" && prev !== "buy") {
+    await notify(
+      "Gold Rs " + fmt(d.goldInrPer10g, 0) + " per 10 g and silver Rs " + fmt(d.silverInrPerKg, 0) + " per kg are both at or below your low levels. Buy in parts, not all at once.",
+      cfg
+    );
+  }
+  if (d.alertState !== "unknown") await writeFile(STATE_FILE, JSON.stringify({ state: d.alertState }));
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.includes("--help")) {
+    console.log("Usage: node market-live.mjs [--watch] [--interval=MINUTES]\nSee the comments at the top of this file for settings.");
+    return;
+  }
+  const cfg = readConfig();
+  const watch = args.includes("--watch");
+  const iv = args.find((a) => a.startsWith("--interval="));
+  const minutes = Math.max(1, num(iv?.split("=")[1], 15));
+  do {
+    try {
+      await runOnce(cfg);
+    } catch (e) {
+      console.error("Check failed:", String(e.message || e));
+    }
+    if (watch) await new Promise((r) => setTimeout(r, minutes * 60000));
+  } while (watch);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

@@ -1,0 +1,4 @@
+venv/
+.alert-state.json
+data.json.tmp
+.idea/
